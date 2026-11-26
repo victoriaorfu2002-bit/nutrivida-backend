@@ -1,0 +1,32 @@
+# Compilación Java / Maven
+target/
+**/target/
+*.class
+*.jar
+*.war
+hs_err_pid*
+
+# Variables de entorno y secretos (NUNCA subir a GitHub)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+
+# Datos temporales y logs
+*.log
+*.tmp
+*.swp
+*.zip
+cobertura-local/
+datos-ficticios/
+datos-generados/
+
+# Editores y sistema operativo
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

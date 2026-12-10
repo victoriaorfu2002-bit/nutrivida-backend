@@ -84,7 +84,7 @@ abstract class BaseIntegracionAgenda {
 
     @BeforeEach
     void prepararEscenario() {
-        for (String coleccion : List.of("agendas", "citas", "ocupaciones_agenda", "pagos", "auditorias")) {
+        for (String coleccion : List.of("agendas", "citas", "ocupaciones_agenda", "pagos", "recordatorios_citas", "auditorias")) {
             plantillaMongo.remove(new Query(), coleccion);
         }
         clienteClinico.limpiar();

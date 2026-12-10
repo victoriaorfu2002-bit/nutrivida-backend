@@ -17,4 +17,4 @@ nutrivida:
     paso-oferta-minutos: 30
     url-clinico: http://localhost:65001
   mongo:
-    colecciones-con-esquema: agendas,citas,ocupaciones_agenda,pagos
+    colecciones-con-esquema: agendas,citas,ocupaciones_agenda,pagos,recordatorios_citas

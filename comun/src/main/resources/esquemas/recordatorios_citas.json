@@ -1,0 +1,12 @@
+{
+  "bsonType": "object",
+  "required": ["registradoEn"],
+  "properties": {
+    "_id": {
+      "bsonType": "objectId"
+    },
+    "registradoEn": {
+      "bsonType": "date"
+    }
+  }
+}

@@ -1,6 +1,5 @@
 package cl.nutrivida.comun.seguridad;
 
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,7 +27,7 @@ public class ConfiguracionSeguridad {
 
     @Bean
     public SecurityFilterChain cadenaDeSeguridad(HttpSecurity http, ServicioTokens servicioTokens,
-                                                 ObjectProvider<VerificadorRevocacion> verificadorRevocacion,
+                                                 VerificadorRevocacion verificadorRevocacion,
                                                  RespuestasSeguridadJson respuestasSeguridad,
                                                  PropiedadesSeguridad propiedades) throws Exception {
         http

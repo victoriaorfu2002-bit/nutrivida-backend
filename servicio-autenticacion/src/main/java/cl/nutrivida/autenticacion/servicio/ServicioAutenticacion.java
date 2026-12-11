@@ -77,7 +77,8 @@ public class ServicioAutenticacion {
     }
 
     public void cerrarSesion(UsuarioAutenticado usuario, String token) {
-        Instant expiracion = servicioTokens.obtenerExpiracion(token);
+        Instant expiracion = servicioTokens.obtenerExpiracion(token)
+                .orElseThrow(() -> new PermisoDenegado("Se requiere una sesión autenticada"));
         repositorioTokensRevocados.save(
                 new TokenRevocado(usuario.identificadorToken(), usuario.usuarioId(), Instant.now(), expiracion));
     }

@@ -20,6 +20,7 @@ public class ServicioTokens {
     private static final int LONGITUD_MINIMA_SECRETO = 32;
     private static final String RECLAMO_CORREO = "correo";
     private static final String RECLAMO_ROL = "rol";
+    private static final Duration TOLERANCIA_DESFASE_RELOJ = Duration.ofSeconds(60);
 
     private final SecretKey clave;
     private final PropiedadesSeguridad propiedades;
@@ -53,22 +54,67 @@ public class ServicioTokens {
 
     public Optional<UsuarioAutenticado> validar(String token) {
         try {
-            Claims reclamos = Jwts.parser()
-                    .verifyWith(clave)
-                    .requireIssuer(propiedades.emisor())
-                    .build()
-                    .parseSignedClaims(token)
-                    .getPayload();
-            Rol rol = Rol.valueOf(reclamos.get(RECLAMO_ROL, String.class));
-            return Optional.of(new UsuarioAutenticado(
-                    reclamos.getSubject(), reclamos.get(RECLAMO_CORREO, String.class), rol, reclamos.getId()));
-        } catch (JwtException | IllegalArgumentException excepcion) {
+            return validarReclamos(token).flatMap(this::construirUsuario);
+        } catch (JwtException | IllegalArgumentException | ClassCastException excepcion) {
             return Optional.empty();
         }
     }
 
-    public Instant obtenerExpiracion(String token) {
-        return Jwts.parser().verifyWith(clave).build().parseSignedClaims(token).getPayload().getExpiration().toInstant();
+    public Optional<Instant> obtenerExpiracion(String token) {
+        return validar(token).isPresent()
+                ? validarReclamos(token).map(reclamos -> reclamos.getExpiration().toInstant())
+                : Optional.empty();
+    }
+
+    private Optional<Claims> validarReclamos(String token) {
+        if (token == null || token.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            Claims reclamos = Jwts.parser()
+                    .verifyWith(clave)
+                    .requireIssuer(propiedades.emisor())
+                    .build()
+                    .parseSignedClaims(token.trim())
+                    .getPayload();
+            return Optional.of(reclamos);
+        } catch (JwtException | IllegalArgumentException | ClassCastException excepcion) {
+            return Optional.empty();
+        }
+    }
+
+    private Optional<UsuarioAutenticado> construirUsuario(Claims reclamos) {
+        String usuarioId = reclamos.getSubject();
+        String identificador = reclamos.getId();
+        String correo = reclamos.get(RECLAMO_CORREO, String.class);
+        String nombreRol = reclamos.get(RECLAMO_ROL, String.class);
+        if (esVacio(usuarioId) || esVacio(identificador) || esVacio(correo) || esVacio(nombreRol)) {
+            return Optional.empty();
+        }
+        if (!temporalidadCoherente(reclamos)) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(new UsuarioAutenticado(usuarioId, correo, Rol.valueOf(nombreRol), identificador));
+        } catch (IllegalArgumentException rolDesconocido) {
+            return Optional.empty();
+        }
+    }
+
+    private boolean temporalidadCoherente(Claims reclamos) {
+        if (reclamos.getIssuedAt() == null || reclamos.getExpiration() == null) {
+            return false;
+        }
+        Instant emision = reclamos.getIssuedAt().toInstant();
+        Instant expiracion = reclamos.getExpiration().toInstant();
+        if (!expiracion.isAfter(emision)) {
+            return false;
+        }
+        return !emision.isAfter(Instant.now().plus(TOLERANCIA_DESFASE_RELOJ));
+    }
+
+    private static boolean esVacio(String valor) {
+        return valor == null || valor.isBlank();
     }
 
     public long getExpiracionSegundos() {

@@ -86,6 +86,18 @@ class CatalogoYPerfilesIntegracionPruebas extends BaseIntegracionClinica {
     }
 
     @Test
+    void laAutorizacionPorRolSeEvaluaAntesQueLaValidacionDelCuerpo() throws Exception {
+        String ruta = "/api/v1/servicios/" + servicioControl.id();
+        ejecutar(post("/api/v1/servicios"), pacientePedro, Map.of()).andExpect(status().isForbidden());
+        ejecutar(post("/api/v1/servicios"), nutricionistaAna, Map.of()).andExpect(status().isForbidden());
+        ejecutar(put(ruta), pacientePedro, Map.of()).andExpect(status().isForbidden());
+        ejecutar(patch(ruta + "/estado"), pacientePedro, Map.of()).andExpect(status().isForbidden());
+        ejecutar(delete(ruta), pacientePedro, null).andExpect(status().isForbidden());
+        ejecutar(post("/api/v1/servicios"), null, Map.of()).andExpect(status().isUnauthorized());
+        ejecutar(post("/api/v1/servicios"), administrador, Map.of()).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void validaDuracionYNombreUnicoDeServicios() throws Exception {
         ejecutar(post("/api/servicios"), administrador, cuerpoServicio("Duración rara", 20))
                 .andExpect(status().isBadRequest());

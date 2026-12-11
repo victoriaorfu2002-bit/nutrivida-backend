@@ -40,7 +40,7 @@ class ServicioTokensPruebas {
     }
 
     private ServicioTokens crearServicio(String secreto, String emisor) {
-        return new ServicioTokens(new PropiedadesSeguridad(secreto, 30, emisor, List.of(), List.of(), List.of()));
+        return new ServicioTokens(new PropiedadesSeguridad(secreto, 30, emisor, List.of(), List.of(), List.of(), List.of()));
     }
 
     @Test

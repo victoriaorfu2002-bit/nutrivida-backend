@@ -15,6 +15,11 @@ nutrivida:
     secreto-jwt: ${NUTRIVIDA_JWT_SECRETO:}
     expiracion-minutos: ${NUTRIVIDA_JWT_EXPIRACION_MINUTOS:60}
     origenes-permitidos: ${NUTRIVIDA_ORIGENES_PERMITIDOS:http://localhost:5173}
+    rutas-administrador:
+      - POST /api/v1/servicios
+      - PUT /api/v1/servicios/{servicioId}
+      - PATCH /api/v1/servicios/{servicioId}/estado
+      - DELETE /api/v1/servicios/{servicioId}
     rutas-publicas-get:
       - /api/v1/servicios
       - /api/v1/servicios/*

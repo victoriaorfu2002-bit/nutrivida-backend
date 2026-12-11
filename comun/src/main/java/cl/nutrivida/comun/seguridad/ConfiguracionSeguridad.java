@@ -7,6 +7,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -40,6 +41,7 @@ public class ConfiguracionSeguridad {
                 .authorizeHttpRequests(rutas -> {
                     rutas.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
                     rutas.requestMatchers(RUTAS_DOCUMENTACION).permitAll();
+                    propiedades.rutasAdministrador().forEach(regla -> restringirAAdministrador(rutas, regla));
                     rutas.requestMatchers(HttpMethod.GET, "/api/v1/nutricionistas/yo").authenticated();
                     if (!propiedades.rutasPublicasGet().isEmpty()) {
                         rutas.requestMatchers(HttpMethod.GET, propiedades.rutasPublicasGet().toArray(String[]::new)).permitAll();
@@ -52,6 +54,16 @@ public class ConfiguracionSeguridad {
                 .addFilterBefore(new FiltroAutenticacionJwt(servicioTokens, verificadorRevocacion),
                         UsernamePasswordAuthenticationFilter.class);
         return http.build();
+    }
+
+    private void restringirAAdministrador(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry rutas, String regla) {
+        String[] partes = regla.trim().split("\\s+", 2);
+        if (partes.length == 2) {
+            rutas.requestMatchers(HttpMethod.valueOf(partes[0].toUpperCase()), partes[1]).hasRole(Rol.ADMINISTRADOR.name());
+        } else {
+            rutas.requestMatchers(partes[0]).hasRole(Rol.ADMINISTRADOR.name());
+        }
     }
 
     private CorsConfigurationSource configuracionCors(PropiedadesSeguridad propiedades) {

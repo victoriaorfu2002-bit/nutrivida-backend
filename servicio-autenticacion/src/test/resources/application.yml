@@ -11,6 +11,11 @@ nutrivida:
     secreto-jwt: ${random.uuid}${random.uuid}
     expiracion-minutos: 30
     origenes-permitidos: http://localhost:5173
+    rutas-administrador:
+      - /api/v1/usuarios
+      - /api/v1/usuarios/{usuarioId}
+      - /api/v1/usuarios/{usuarioId}/estado
+      - /api/v1/usuarios/{usuarioId}/rol
     rutas-publicas-post:
       - /api/v1/autenticacion/registro
       - /api/v1/autenticacion/iniciar-sesion

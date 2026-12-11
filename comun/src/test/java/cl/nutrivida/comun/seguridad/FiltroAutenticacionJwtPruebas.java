@@ -17,7 +17,7 @@ import static org.mockito.Mockito.mock;
 class FiltroAutenticacionJwtPruebas {
 
     private final ServicioTokens servicioTokens = new ServicioTokens(new PropiedadesSeguridad(
-            UUID.randomUUID() + "-" + UUID.randomUUID(), 30, "nutrivida", List.of(), List.of(), List.of()));
+            UUID.randomUUID() + "-" + UUID.randomUUID(), 30, "nutrivida", List.of(), List.of(), List.of(), List.of()));
 
     @AfterEach
     void limpiarContexto() {

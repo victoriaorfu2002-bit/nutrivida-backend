@@ -8,13 +8,16 @@ spring:
 
 nutrivida:
   seguridad:
-    secreto-jwt: secreto-solo-para-pruebas-automatizadas-0123456789
+    secreto-jwt: ${random.uuid}${random.uuid}
     expiracion-minutos: 30
     origenes-permitidos: http://localhost:5173
     rutas-publicas-post:
       - /api/v1/autenticacion/registro
       - /api/v1/autenticacion/iniciar-sesion
+      - /api/v1/autenticacion/renovar
+  sesion:
+    gracia-concurrencia-segundos: 1
   servicios:
     clinico-url: http://localhost:65000
   mongo:
-    colecciones-con-esquema: usuarios,tokens_revocados
+    colecciones-con-esquema: usuarios,tokens_revocados,sesiones_refresco

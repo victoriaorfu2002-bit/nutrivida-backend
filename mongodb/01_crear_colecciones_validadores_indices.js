@@ -660,6 +660,43 @@ const esquemas = {
       }
     }
   },
+  "sesiones_refresco": {
+    "bsonType": "object",
+    "required": [
+      "familiaId",
+      "usuarioId",
+      "creadaEn",
+      "familiaCreadaEn",
+      "expiraEn",
+      "revocada"
+    ],
+    "properties": {
+      "familiaId": {
+        "bsonType": "string"
+      },
+      "usuarioId": {
+        "bsonType": "string"
+      },
+      "creadaEn": {
+        "bsonType": "date"
+      },
+      "familiaCreadaEn": {
+        "bsonType": "date"
+      },
+      "expiraEn": {
+        "bsonType": "date"
+      },
+      "usadaEn": {
+        "bsonType": [
+          "date",
+          "null"
+        ]
+      },
+      "revocada": {
+        "bsonType": "bool"
+      }
+    }
+  },
   "usuarios": {
     "bsonType": "object",
     "required": [
@@ -726,6 +763,9 @@ if (!db.getCollectionNames().includes('auditorias')) {
 
 db.usuarios.createIndex({ correo: 1 }, { unique: true });
 db.tokens_revocados.createIndex({ expiraEn: 1 }, { expireAfterSeconds: 0 });
+db.sesiones_refresco.createIndex({ expiraEn: 1 }, { expireAfterSeconds: 0 });
+db.sesiones_refresco.createIndex({ familiaId: 1 });
+db.sesiones_refresco.createIndex({ usuarioId: 1 });
 db.pacientes.createIndex({ usuarioId: 1 }, { unique: true });
 db.pacientes.createIndex({ rut: 1 }, { unique: true, sparse: true });
 db.nutricionistas.createIndex({ usuarioId: 1 }, { unique: true });

@@ -2,5 +2,7 @@ package cl.nutrivida.comun.seguridad;
 
 public interface VerificadorRevocacion {
 
-    boolean estaRevocado(String identificadorToken);
+    String PREFIJO_INVALIDACION_USUARIO = "usuario:";
+
+    boolean estaRevocado(UsuarioAutenticado usuario);
 }

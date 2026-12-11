@@ -38,20 +38,20 @@ class FiltroAutenticacionJwtPruebas {
     void autenticaUnTokenVigenteNoRevocado() throws Exception {
         String token = servicioTokens.generar("u1", "ana@correo.cl", Rol.PACIENTE);
 
-        assertThat(autenticar(identificador -> false, "Bearer " + token)).isTrue();
+        assertThat(autenticar(usuario -> false, "Bearer " + token)).isTrue();
     }
 
     @Test
     void noAutenticaUnTokenRevocado() throws Exception {
         String token = servicioTokens.generar("u1", "ana@correo.cl", Rol.PACIENTE);
 
-        assertThat(autenticar(identificador -> true, "Bearer " + token)).isFalse();
+        assertThat(autenticar(usuario -> true, "Bearer " + token)).isFalse();
     }
 
     @Test
     void noAutenticaSiLaConsultaDeRevocacionFalla() throws Exception {
         String token = servicioTokens.generar("u1", "ana@correo.cl", Rol.PACIENTE);
-        VerificadorRevocacion roto = identificador -> {
+        VerificadorRevocacion roto = usuario -> {
             throw new IllegalStateException("base de datos no disponible");
         };
 
@@ -66,9 +66,9 @@ class FiltroAutenticacionJwtPruebas {
 
     @Test
     void ignoraCabecerasSinTokenOMalformadas() throws Exception {
-        assertThat(autenticar(identificador -> false, null)).isFalse();
-        assertThat(autenticar(identificador -> false, "Bearer ")).isFalse();
-        assertThat(autenticar(identificador -> false, "Bearer basura")).isFalse();
-        assertThat(autenticar(identificador -> false, "Basic abc")).isFalse();
+        assertThat(autenticar(usuario -> false, null)).isFalse();
+        assertThat(autenticar(usuario -> false, "Bearer ")).isFalse();
+        assertThat(autenticar(usuario -> false, "Bearer basura")).isFalse();
+        assertThat(autenticar(usuario -> false, "Basic abc")).isFalse();
     }
 }

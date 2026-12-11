@@ -73,6 +73,9 @@ public class ServicioUsuarios {
             throw new ConflictoDeNegocio("Ya existe un usuario registrado con ese correo");
         }
         Usuario guardado = guardar(existente.conDatosPersonales(solicitud.nombreCompleto().trim(), correoNuevo));
+        if (!correoNuevo.equals(existente.correo())) {
+            servicioAutenticacion.invalidarSesionesDeUsuario(usuarioId);
+        }
         servicioAuditoria.registrar("usuarios", usuarioId, "ACTUALIZAR_USUARIO", responsable, Map.of());
         return UsuarioRespuesta.desde(guardado);
     }
@@ -82,6 +85,9 @@ public class ServicioUsuarios {
             throw new SolicitudInvalida("No puede desactivar su propia cuenta");
         }
         Usuario guardado = guardar(buscarUsuario(usuarioId).conEstado(activo));
+        if (!activo) {
+            servicioAutenticacion.invalidarSesionesDeUsuario(usuarioId);
+        }
         servicioAuditoria.registrar("usuarios", usuarioId, activo ? "ACTIVAR_USUARIO" : "DESACTIVAR_USUARIO",
                 responsable, Map.of());
         return UsuarioRespuesta.desde(guardado);
@@ -96,6 +102,7 @@ public class ServicioUsuarios {
         }
         Usuario existente = buscarUsuario(usuarioId);
         Usuario guardado = guardar(existente.conRol(nuevoRol));
+        servicioAutenticacion.invalidarSesionesDeUsuario(usuarioId);
         servicioAuditoria.registrar("usuarios", usuarioId, "CAMBIAR_ROL", responsable,
                 Map.of("rolAnterior", existente.rol().name(), "rolNuevo", nuevoRol.name()));
         return UsuarioRespuesta.desde(guardado);
@@ -107,6 +114,7 @@ public class ServicioUsuarios {
             throw new CredencialesInvalidas("La contraseña actual es incorrecta");
         }
         guardar(usuario.conHashContrasena(codificadorContrasenas.encode(solicitud.contrasenaNueva())));
+        servicioAutenticacion.invalidarSesionesDeUsuario(usuario.id());
         servicioAuditoria.registrar("usuarios", usuario.id(), "CAMBIAR_CONTRASENA", usuarioAutenticado, Map.of());
     }
 

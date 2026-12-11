@@ -17,6 +17,7 @@ import cl.nutrivida.comun.excepciones.RecursoNoEncontrado;
 import cl.nutrivida.comun.seguridad.Rol;
 import cl.nutrivida.comun.seguridad.ServicioTokens;
 import cl.nutrivida.comun.seguridad.UsuarioAutenticado;
+import cl.nutrivida.comun.seguridad.VerificadorRevocacion;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,8 @@ import java.util.Map;
 
 @Service
 public class ServicioAutenticacion {
+
+    private static final long MARGEN_INVALIDACION_SEGUNDOS = 120;
 
     private final RepositorioUsuarios repositorioUsuarios;
     private final RepositorioTokensRevocados repositorioTokensRevocados;
@@ -81,6 +84,13 @@ public class ServicioAutenticacion {
                 .orElseThrow(() -> new PermisoDenegado("Se requiere una sesión autenticada"));
         repositorioTokensRevocados.save(
                 new TokenRevocado(usuario.identificadorToken(), usuario.usuarioId(), Instant.now(), expiracion));
+    }
+
+    public void invalidarSesionesDeUsuario(String usuarioId) {
+        Instant ahora = Instant.now();
+        Instant vigenciaMaximaDeLosTokens = ahora.plusSeconds(servicioTokens.getExpiracionSegundos() + MARGEN_INVALIDACION_SEGUNDOS);
+        repositorioTokensRevocados.save(new TokenRevocado(
+                VerificadorRevocacion.PREFIJO_INVALIDACION_USUARIO + usuarioId, usuarioId, ahora, vigenciaMaximaDeLosTokens));
     }
 
     public UsuarioRespuesta obtenerUsuarioActual(UsuarioAutenticado usuarioAutenticado) {

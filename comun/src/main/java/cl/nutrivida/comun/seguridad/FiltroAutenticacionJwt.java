@@ -42,7 +42,7 @@ public class FiltroAutenticacionJwt extends OncePerRequestFilter {
 
     private boolean noEstaRevocado(UsuarioAutenticado usuario) {
         try {
-            return !verificadorRevocacion.estaRevocado(usuario.identificadorToken());
+            return !verificadorRevocacion.estaRevocado(usuario);
         } catch (RuntimeException falloDeConsulta) {
             return false;
         }

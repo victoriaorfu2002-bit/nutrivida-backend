@@ -95,7 +95,8 @@ public class ServicioTokens {
             return Optional.empty();
         }
         try {
-            return Optional.of(new UsuarioAutenticado(usuarioId, correo, Rol.valueOf(nombreRol), identificador));
+            return Optional.of(new UsuarioAutenticado(usuarioId, correo, Rol.valueOf(nombreRol), identificador,
+                    reclamos.getIssuedAt().toInstant()));
         } catch (IllegalArgumentException rolDesconocido) {
             return Optional.empty();
         }

@@ -11,7 +11,8 @@ public record PropiedadesSeguridad(
         String emisor,
         List<String> origenesPermitidos,
         List<String> rutasPublicasGet,
-        List<String> rutasPublicasPost) {
+        List<String> rutasPublicasPost,
+        List<String> rutasAdministrador) {
 
     public PropiedadesSeguridad {
         expiracionMinutos = expiracionMinutos <= 0 ? 60 : expiracionMinutos;
@@ -19,5 +20,6 @@ public record PropiedadesSeguridad(
         origenesPermitidos = origenesPermitidos == null ? List.of() : origenesPermitidos;
         rutasPublicasGet = rutasPublicasGet == null ? List.of() : rutasPublicasGet;
         rutasPublicasPost = rutasPublicasPost == null ? List.of() : rutasPublicasPost;
+        rutasAdministrador = rutasAdministrador == null ? List.of() : rutasAdministrador;
     }
 }

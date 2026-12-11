@@ -266,6 +266,23 @@ class AutenticacionIntegracionPruebas {
     }
 
     @Test
+    void laAutorizacionPorRolSeEvaluaAntesQueLaValidacionDelCuerpo() throws Exception {
+        String paciente = registrar("sinpermiso@nutrivida.test").get("token").asText();
+        String administrador = crearAdministradorYObtenerToken();
+
+        mockMvc.perform(post("/api/v1/usuarios").header("Authorization", "Bearer " + paciente)
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
+        mockMvc.perform(patch("/api/v1/usuarios/cualquiera/rol").header("Authorization", "Bearer " + paciente)
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/usuarios").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/v1/usuarios").header("Authorization", "Bearer " + administrador)
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
+        mockMvc.perform(patch("/api/v1/usuarios/yo/contrasena").header("Authorization", "Bearer " + paciente)
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void administradorCreaConsultaCambiaRolYDesactivaUsuarios() throws Exception {
         String administrador = crearAdministradorYObtenerToken();
 

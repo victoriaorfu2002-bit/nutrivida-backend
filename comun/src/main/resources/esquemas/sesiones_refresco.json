@@ -1,0 +1,13 @@
+{
+  "bsonType": "object",
+  "required": ["familiaId", "usuarioId", "creadaEn", "familiaCreadaEn", "expiraEn", "revocada"],
+  "properties": {
+    "familiaId": { "bsonType": "string" },
+    "usuarioId": { "bsonType": "string" },
+    "creadaEn": { "bsonType": "date" },
+    "familiaCreadaEn": { "bsonType": "date" },
+    "expiraEn": { "bsonType": "date" },
+    "usadaEn": { "bsonType": ["date", "null"] },
+    "revocada": { "bsonType": "bool" }
+  }
+}

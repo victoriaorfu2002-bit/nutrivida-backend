@@ -4,7 +4,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -13,17 +12,19 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 
 public class FiltroAutenticacionJwt extends OncePerRequestFilter {
 
     private static final String PREFIJO_BEARER = "Bearer ";
 
     private final ServicioTokens servicioTokens;
-    private final ObjectProvider<VerificadorRevocacion> verificadorRevocacion;
+    private final VerificadorRevocacion verificadorRevocacion;
 
-    public FiltroAutenticacionJwt(ServicioTokens servicioTokens, ObjectProvider<VerificadorRevocacion> verificadorRevocacion) {
+    public FiltroAutenticacionJwt(ServicioTokens servicioTokens, VerificadorRevocacion verificadorRevocacion) {
         this.servicioTokens = servicioTokens;
-        this.verificadorRevocacion = verificadorRevocacion;
+        this.verificadorRevocacion = Objects.requireNonNull(verificadorRevocacion,
+                "El verificador de revocación es obligatorio");
     }
 
     @Override
@@ -31,7 +32,7 @@ public class FiltroAutenticacionJwt extends OncePerRequestFilter {
             throws ServletException, IOException {
         String cabecera = peticion.getHeader(HttpHeaders.AUTHORIZATION);
         if (cabecera != null && cabecera.startsWith(PREFIJO_BEARER)) {
-            String token = cabecera.substring(PREFIJO_BEARER.length());
+            String token = cabecera.substring(PREFIJO_BEARER.length()).trim();
             servicioTokens.validar(token)
                     .filter(this::noEstaRevocado)
                     .ifPresent(usuario -> establecerAutenticacion(usuario, token));
@@ -40,8 +41,11 @@ public class FiltroAutenticacionJwt extends OncePerRequestFilter {
     }
 
     private boolean noEstaRevocado(UsuarioAutenticado usuario) {
-        VerificadorRevocacion verificador = verificadorRevocacion.getIfAvailable();
-        return verificador == null || !verificador.estaRevocado(usuario.identificadorToken());
+        try {
+            return !verificadorRevocacion.estaRevocado(usuario);
+        } catch (RuntimeException falloDeConsulta) {
+            return false;
+        }
     }
 
     private void establecerAutenticacion(UsuarioAutenticado usuario, String token) {

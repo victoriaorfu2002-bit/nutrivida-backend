@@ -3,6 +3,8 @@ server:
   forward-headers-strategy: ${NUTRIVIDA_FORWARD_HEADERS:none}
 
 spring:
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   application:
     name: servicio-autenticacion
   data:
@@ -13,15 +15,25 @@ spring:
 nutrivida:
   seguridad:
     secreto-jwt: ${NUTRIVIDA_JWT_SECRETO:}
-    expiracion-minutos: ${NUTRIVIDA_JWT_EXPIRACION_MINUTOS:60}
+    expiracion-minutos: ${NUTRIVIDA_JWT_EXPIRACION_MINUTOS:15}
     origenes-permitidos: ${NUTRIVIDA_ORIGENES_PERMITIDOS:http://localhost:5173}
+    rutas-administrador:
+      - /api/v1/usuarios
+      - /api/v1/usuarios/{usuarioId}
+      - /api/v1/usuarios/{usuarioId}/estado
+      - /api/v1/usuarios/{usuarioId}/rol
     rutas-publicas-post:
       - /api/v1/autenticacion/registro
       - /api/v1/autenticacion/iniciar-sesion
+      - /api/v1/autenticacion/renovar
+  sesion:
+    refresco-dias: ${NUTRIVIDA_REFRESCO_DIAS:7}
+    refresco-maximo-dias: ${NUTRIVIDA_REFRESCO_MAXIMO_DIAS:30}
+    gracia-concurrencia-segundos: ${NUTRIVIDA_REFRESCO_GRACIA_SEGUNDOS:10}
   servicios:
     clinico-url: ${NUTRIVIDA_URL_CLINICO:http://localhost:8082}
   administrador:
     correo: ${NUTRIVIDA_ADMIN_CORREO:}
     contrasena: ${NUTRIVIDA_ADMIN_CONTRASENA:}
   mongo:
-    colecciones-con-esquema: usuarios,tokens_revocados
+    colecciones-con-esquema: usuarios,tokens_revocados,sesiones_refresco

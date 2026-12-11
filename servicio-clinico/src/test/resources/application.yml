@@ -8,9 +8,14 @@ spring:
 
 nutrivida:
   seguridad:
-    secreto-jwt: secreto-solo-para-pruebas-automatizadas-0123456789
+    secreto-jwt: ${random.uuid}${random.uuid}
     expiracion-minutos: 30
     origenes-permitidos: http://localhost:5173
+    rutas-administrador:
+      - POST /api/v1/servicios
+      - PUT /api/v1/servicios/{servicioId}
+      - PATCH /api/v1/servicios/{servicioId}/estado
+      - DELETE /api/v1/servicios/{servicioId}
     rutas-publicas-get:
       - /api/v1/servicios
       - /api/v1/servicios/*

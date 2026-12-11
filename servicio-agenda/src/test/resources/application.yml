@@ -8,7 +8,7 @@ spring:
 
 nutrivida:
   seguridad:
-    secreto-jwt: secreto-solo-para-pruebas-automatizadas-0123456789
+    secreto-jwt: ${random.uuid}${random.uuid}
     expiracion-minutos: 30
     origenes-permitidos: http://localhost:5173
   agenda:

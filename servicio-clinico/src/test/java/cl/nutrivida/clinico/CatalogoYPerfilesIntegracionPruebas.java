@@ -32,6 +32,49 @@ class CatalogoYPerfilesIntegracionPruebas extends BaseIntegracionClinica {
         ejecutar(get("/api/nutricionistas/" + nutricionistaAna.perfilId()), null, null).andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombreCompleto").value("Ana Ficticia"));
     }
+    @Test
+    void consultarPerfilNutricionistaSinSesionDevuelve401() throws Exception {
+        for (String ruta : List.of(
+                "/api/v1/nutricionistas/yo",
+                "/api/nutricionistas/yo")) {
+            ejecutar(get(ruta), null, null)
+                    .andExpect(status().isUnauthorized());
+        }
+    }
+
+    @Test
+    void consultarPerfilNutricionistaConTokenInvalidoDevuelve401() throws Exception {
+        for (String ruta : List.of(
+                "/api/v1/nutricionistas/yo",
+                "/api/nutricionistas/yo")) {
+            mockMvc.perform(get(ruta)
+                    .header("Authorization", "Bearer token-invalido"))
+                    .andExpect(status().isUnauthorized());
+        }
+    }
+
+    @Test
+    void consultarPerfilNutricionistaConRolIncorrectoDevuelve403() throws Exception {
+        for (String ruta : List.of(
+                "/api/v1/nutricionistas/yo",
+                "/api/nutricionistas/yo")) {
+            ejecutar(get(ruta), pacientePedro, null)
+                    .andExpect(status().isForbidden());
+            ejecutar(get(ruta), administrador, null)
+                    .andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
+    void nutricionistaAutenticadoConsultaSuPropioPerfil() throws Exception {
+        for (String ruta : List.of(
+                "/api/v1/nutricionistas/yo",
+                "/api/nutricionistas/yo")) {
+            ejecutar(get(ruta), nutricionistaAna, null)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.nombreCompleto").value("Ana Ficticia"));
+        }
+    }
 
     @Test
     void soloElAdministradorCreaServicios() throws Exception {

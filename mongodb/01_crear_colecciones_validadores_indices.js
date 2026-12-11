@@ -469,6 +469,20 @@ const esquemas = {
       }
     }
   },
+  "recordatorios_citas": {
+    "bsonType": "object",
+    "required": [
+      "registradoEn"
+    ],
+    "properties": {
+      "_id": {
+        "bsonType": "objectId"
+      },
+      "registradoEn": {
+        "bsonType": "date"
+      }
+    }
+  },
   "planes_alimentarios": {
     "bsonType": "object",
     "required": [

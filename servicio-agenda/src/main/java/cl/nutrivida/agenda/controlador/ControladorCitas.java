@@ -9,6 +9,7 @@ import cl.nutrivida.agenda.dto.SolicitudReprogramacion;
 import cl.nutrivida.agenda.modelo.Cita.EstadoCita;
 import cl.nutrivida.agenda.servicio.ServicioCitas;
 import cl.nutrivida.agenda.servicio.ServicioPagos;
+import cl.nutrivida.agenda.servicio.ServicioRecordatorios;
 import cl.nutrivida.comun.paginacion.PaginaRespuesta;
 import cl.nutrivida.comun.paginacion.ParametrosPagina;
 import cl.nutrivida.comun.seguridad.UsuarioActual;
@@ -38,10 +39,13 @@ public class ControladorCitas {
 
     private final ServicioCitas servicioCitas;
     private final ServicioPagos servicioPagos;
+    private final ServicioRecordatorios servicioRecordatorios;
 
-    public ControladorCitas(ServicioCitas servicioCitas, ServicioPagos servicioPagos) {
+    public ControladorCitas(ServicioCitas servicioCitas, ServicioPagos servicioPagos,
+                            ServicioRecordatorios servicioRecordatorios) {
         this.servicioCitas = servicioCitas;
         this.servicioPagos = servicioPagos;
+        this.servicioRecordatorios = servicioRecordatorios;
     }
 
     @PostMapping
@@ -66,6 +70,13 @@ public class ControladorCitas {
             @RequestParam(defaultValue = "false") boolean descendente) {
         return servicioCitas.listarCitas(UsuarioActual.obtener(), estado, nutricionistaId, pacienteId, servicioId,
                 desde, hasta, ParametrosPagina.crear(pagina, tamano, "inicio", descendente));
+    }
+
+    @GetMapping("/recordatorios")
+    @PreAuthorize("hasAnyRole('PACIENTE','NUTRICIONISTA')")
+    @Operation(summary = "Lista las citas activas del usuario autenticado dentro de las próximas 48 horas")
+    public List<CitaRespuesta> listarRecordatorios() {
+        return servicioRecordatorios.listarProximas(UsuarioActual.obtener());
     }
 
     @GetMapping("/{citaId}")
@@ -119,7 +130,7 @@ public class ControladorCitas {
 
     @PostMapping("/{citaId}/pagos")
     @PreAuthorize("hasAnyRole('PACIENTE','ADMINISTRADOR')")
-    @Operation(summary = "Realiza un pago SIMULADO de la cita y emite un comprobante ficticio")
+    @Operation(summary = "Realiza un pago simulado; simularRechazo permite probar rechazo y reintento sin duplicar la cita")
     public ResponseEntity<PagoRespuesta> pagarCita(@PathVariable String citaId, @Valid @RequestBody SolicitudPago solicitud) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(servicioPagos.pagarCita(UsuarioActual.obtener(), citaId, solicitud));

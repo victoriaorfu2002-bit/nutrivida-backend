@@ -24,7 +24,8 @@ public record Nutricionista(
         boolean activo,
         Instant creadoEn,
         Instant actualizadoEn,
-        @Version Long version) {
+        @Version Long version,
+        String experiencia) {
 
     public Nutricionista {
         especialidades = especialidades == null ? new ArrayList<>() : especialidades;
@@ -32,13 +33,14 @@ public record Nutricionista(
     }
 
     public Nutricionista conPerfil(String nuevoNombre, String nuevoTitulo, List<String> nuevasEspecialidades,
-                                   String nuevaBiografia, String nuevaFotoUrl, List<String> nuevosServicios) {
+                                   String nuevaBiografia, String nuevaFotoUrl, List<String> nuevosServicios,
+                                   String nuevaExperiencia) {
         return new Nutricionista(id, usuarioId, nuevoNombre, nuevoTitulo, nuevasEspecialidades, nuevaBiografia,
-                nuevaFotoUrl, nuevosServicios, activo, creadoEn, Instant.now(), version);
+                nuevaFotoUrl, nuevosServicios, activo, creadoEn, Instant.now(), version, nuevaExperiencia);
     }
 
     public Nutricionista conEstado(boolean nuevoEstado) {
         return new Nutricionista(id, usuarioId, nombreCompleto, titulo, especialidades, biografia, fotoUrl,
-                serviciosIds, nuevoEstado, creadoEn, Instant.now(), version);
+                serviciosIds, nuevoEstado, creadoEn, Instant.now(), version, experiencia);
     }
 }

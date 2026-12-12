@@ -61,9 +61,9 @@ const equipo = [
 ];
 
 const pacientes = [
-  { nombreCompleto: 'Valentina Rojas Demo', correo: 'valentina.rojas@nutrivida.demo', rut: '11111111-1', telefono: '56911111111' },
-  { nombreCompleto: 'Matías Soto Demo', correo: 'matias.soto@nutrivida.demo', rut: '22222222-2', telefono: '56922222222' },
-  { nombreCompleto: 'Camila Vera Demo', correo: 'camila.vera@nutrivida.demo', rut: '33333333-3', telefono: '56933333333' },
+  { nombreCompleto: 'Valentina Rojas Alarcón', correo: 'valentina.rojas@nutrivida.demo', rut: '11111111-1', telefono: '56911111111' },
+  { nombreCompleto: 'Matías Soto Riquelme', correo: 'matias.soto@nutrivida.demo', rut: '22222222-2', telefono: '56922222222' },
+  { nombreCompleto: 'Camila Vera Sanhueza', correo: 'camila.vera@nutrivida.demo', rut: '33333333-3', telefono: '56933333333' },
 ];
 
 function proximoDiaHabil() {
@@ -100,7 +100,7 @@ async function main() {
     const perfil = await crearOBuscar(
       () => llamar(URL_CLINICO, 'POST', '/api/v1/nutricionistas', tokenAdministrador, {
         usuarioId: usuario.id, nombreCompleto: integrante.nombre, titulo: 'Nutricionista', especialidades: integrante.especialidades,
-        biografia: 'Perfil ficticio para demostración académica.', fotoUrl: integrante.foto, serviciosIds: identificadoresServicios,
+        biografia: 'Atención nutricional personalizada con seguimiento periódico.', fotoUrl: integrante.foto, serviciosIds: identificadoresServicios,
       }),
       async () => (await llamar(URL_CLINICO, 'GET', `/api/v1/nutricionistas?texto=${encodeURIComponent(integrante.nombre)}`)).contenido[0],
     );
@@ -167,7 +167,7 @@ async function main() {
   }
 
   await llamar(URL_CLINICO, 'POST', '/api/v1/solicitudes-contacto', null, {
-    nombre: 'Visitante Demo', correo: 'visitante@nutrivida.demo', telefono: '56944444444', mensaje: 'Quisiera conocer los planes de nutrición deportiva.',
+    nombre: 'Paula Andrade Lillo', correo: 'visitante@nutrivida.demo', telefono: '56944444444', mensaje: 'Quisiera conocer los planes de nutrición deportiva.',
   });
   console.log('Datos de demostración listos');
 }

@@ -8,6 +8,10 @@
     "duracionMinutos": { "bsonType": ["int", "long"], "minimum": 15, "maximum": 180 },
     "precioReferencial": { "bsonType": ["int", "long"], "minimum": 0 },
     "activo": { "bsonType": "bool" },
-    "creadoEn": { "bsonType": "date" }
+    "creadoEn": { "bsonType": "date" },
+    "objetivos": { "bsonType": ["string", "null"], "maxLength": 500 },
+    "publicoObjetivo": { "bsonType": ["string", "null"], "maxLength": 300 },
+    "beneficios": { "bsonType": ["array", "null"], "maxItems": 6, "items": { "bsonType": "string", "maxLength": 120 } },
+    "incluye": { "bsonType": ["array", "null"], "maxItems": 8, "items": { "bsonType": "string", "maxLength": 120 } }
   }
 }

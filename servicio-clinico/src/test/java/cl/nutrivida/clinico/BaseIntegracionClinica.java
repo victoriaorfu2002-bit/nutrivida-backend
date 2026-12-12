@@ -65,7 +65,8 @@ abstract class BaseIntegracionClinica {
         administrador = new Persona(administrador.usuarioId(), null,
                 servicioTokens.generar(administrador.usuarioId(), "admin@nutrivida.test", Rol.ADMINISTRADOR));
         servicioControl = repositorioServicios.save(new ServicioNutricional(null, "Control nutricional",
-                "Control de seguimiento", "Seguimiento", 30, 25000, true, Instant.now(), Instant.now(), null));
+                "Control de seguimiento", "Seguimiento", 30, 25000, true, Instant.now(), Instant.now(), null,
+                null, null, null, null));
         nutricionistaAna = crearNutricionista("Ana Ficticia", "ana@nutrivida.test");
         nutricionistaBruno = crearNutricionista("Bruno Ficticio", "bruno@nutrivida.test");
         pacientePedro = crearPaciente("Pedro Ficticio", "pedro@nutrivida.test", "11111111-1");
@@ -76,7 +77,7 @@ abstract class BaseIntegracionClinica {
         String usuarioId = new ObjectId().toHexString();
         Nutricionista guardado = repositorioNutricionistas.save(new Nutricionista(null, usuarioId, nombre,
                 "Nutricionista", List.of("Nutrición clínica"), "Perfil ficticio", null, List.of(servicioControl.id()),
-                true, Instant.now(), Instant.now(), null));
+                true, Instant.now(), Instant.now(), null, null));
         return new Persona(usuarioId, guardado.id(), servicioTokens.generar(usuarioId, correo, Rol.NUTRICIONISTA));
     }
 

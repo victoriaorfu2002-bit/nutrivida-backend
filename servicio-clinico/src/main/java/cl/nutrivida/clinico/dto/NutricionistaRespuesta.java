@@ -12,11 +12,12 @@ public record NutricionistaRespuesta(
         String biografia,
         String fotoUrl,
         List<String> serviciosIds,
-        boolean activo) {
+        boolean activo,
+        String experiencia) {
 
     public static NutricionistaRespuesta desde(Nutricionista nutricionista) {
         return new NutricionistaRespuesta(nutricionista.id(), nutricionista.nombreCompleto(), nutricionista.titulo(),
                 nutricionista.especialidades(), nutricionista.biografia(), nutricionista.fotoUrl(),
-                nutricionista.serviciosIds(), nutricionista.activo());
+                nutricionista.serviciosIds(), nutricionista.activo(), nutricionista.experiencia());
     }
 }

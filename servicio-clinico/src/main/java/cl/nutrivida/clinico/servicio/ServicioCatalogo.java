@@ -57,7 +57,10 @@ public class ServicioCatalogo {
         Instant ahora = Instant.now();
         ServicioNutricional nuevo = new ServicioNutricional(null, solicitud.nombre().trim(), solicitud.descripcion(),
                 solicitud.categoria(), solicitud.duracionMinutos(), solicitud.precioReferencial(), true, ahora, ahora,
-                null);
+                null, ContenidoOpcional.texto(solicitud.objetivos(), null),
+                ContenidoOpcional.texto(solicitud.publicoObjetivo(), null),
+                ContenidoOpcional.lista(solicitud.beneficios(), null),
+                ContenidoOpcional.lista(solicitud.incluye(), null));
         ServicioNutricional guardado = guardar(nuevo);
         servicioAuditoria.registrar("servicios", guardado.id(), "CREAR_SERVICIO", responsable, Map.of());
         return ServicioRespuesta.desde(guardado);
@@ -66,9 +69,13 @@ public class ServicioCatalogo {
     public ServicioRespuesta actualizarServicio(String servicioId, SolicitudServicio solicitud,
                                                 UsuarioAutenticado responsable) {
         validarDuracion(solicitud.duracionMinutos());
-        ServicioNutricional guardado = guardar(buscar(servicioId).conDatos(solicitud.nombre().trim(),
+        ServicioNutricional actual = buscar(servicioId);
+        ServicioNutricional guardado = guardar(actual.conDatos(solicitud.nombre().trim(),
                 solicitud.descripcion(), solicitud.categoria(), solicitud.duracionMinutos(),
-                solicitud.precioReferencial()));
+                solicitud.precioReferencial(), ContenidoOpcional.texto(solicitud.objetivos(), actual.objetivos()),
+                ContenidoOpcional.texto(solicitud.publicoObjetivo(), actual.publicoObjetivo()),
+                ContenidoOpcional.lista(solicitud.beneficios(), actual.beneficios()),
+                ContenidoOpcional.lista(solicitud.incluye(), actual.incluye())));
         servicioAuditoria.registrar("servicios", servicioId, "ACTUALIZAR_SERVICIO", responsable, Map.of());
         return ServicioRespuesta.desde(guardado);
     }

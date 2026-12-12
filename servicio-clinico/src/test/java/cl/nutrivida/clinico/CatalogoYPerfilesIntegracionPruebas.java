@@ -147,6 +147,75 @@ class CatalogoYPerfilesIntegracionPruebas extends BaseIntegracionClinica {
     }
 
     @Test
+    void guardaElDetalleDeUnServicioYLoConservaSiLaPeticionNoLoEnvia() throws Exception {
+        Map<String, Object> cuerpo = new java.util.HashMap<>(cuerpoServicio("Taller ficticio", 30));
+        cuerpo.put("objetivos", "  Objetivo ficticio  ");
+        cuerpo.put("publicoObjetivo", "Personas adultas");
+        cuerpo.put("beneficios", List.of("Beneficio uno", "Beneficio dos"));
+        cuerpo.put("incluye", List.of("Material de apoyo"));
+        String id = leer(ejecutar(post("/api/v1/servicios"), administrador, cuerpo).andExpect(status().isCreated()))
+                .get("id").asText();
+
+        ejecutar(put("/api/v1/servicios/" + id), administrador, cuerpoServicio("Taller ficticio", 45))
+                .andExpect(status().isOk());
+        ejecutar(get("/api/v1/servicios/" + id), null, null)
+                .andExpect(jsonPath("$.duracionMinutos").value(45))
+                .andExpect(jsonPath("$.objetivos").value("Objetivo ficticio"))
+                .andExpect(jsonPath("$.publicoObjetivo").value("Personas adultas"))
+                .andExpect(jsonPath("$.beneficios.length()").value(2))
+                .andExpect(jsonPath("$.incluye[0]").value("Material de apoyo"));
+
+        cuerpo.put("objetivos", "");
+        cuerpo.put("beneficios", List.of());
+        ejecutar(put("/api/v1/servicios/" + id), administrador, cuerpo).andExpect(status().isOk())
+                .andExpect(jsonPath("$.objetivos").doesNotExist())
+                .andExpect(jsonPath("$.beneficios.length()").value(0));
+    }
+
+    @Test
+    void rechazaUnDetalleDeServicioFueraDeLosLimites() throws Exception {
+        for (Map.Entry<String, Object> exceso : Map.<String, Object>of(
+                "objetivos", "x".repeat(501),
+                "publicoObjetivo", "x".repeat(301),
+                "beneficios", java.util.Collections.nCopies(7, "Beneficio"),
+                "incluye", List.of(" ")).entrySet()) {
+            Map<String, Object> cuerpo = new java.util.HashMap<>(cuerpoServicio("Límite " + exceso.getKey(), 30));
+            cuerpo.put(exceso.getKey(), exceso.getValue());
+            ejecutar(post("/api/v1/servicios"), administrador, cuerpo).andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    void leeServiciosGuardadosAntesDeLosCamposDeDetalle() throws Exception {
+        ejecutar(get("/api/v1/servicios/" + servicioControl.id()), null, null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.objetivos").doesNotExist())
+                .andExpect(jsonPath("$.beneficios.length()").value(0))
+                .andExpect(jsonPath("$.incluye.length()").value(0));
+    }
+
+    @Test
+    void editarUnNutricionistaSinEnviarCamposOpcionalesNoBorraServiciosNiExperiencia() throws Exception {
+        Map<String, Object> completo = new java.util.HashMap<>(Map.of("nombreCompleto", "Ana Ficticia",
+                "especialidades", List.of("Deportiva"), "serviciosIds", List.of(servicioControl.id()),
+                "experiencia", "Experiencia ficticia", "biografia", "Perfil ficticio", "fotoUrl", "img/ana.png"));
+        String ruta = "/api/v1/nutricionistas/" + nutricionistaAna.perfilId();
+        ejecutar(put(ruta), administrador, completo).andExpect(status().isOk());
+
+        ejecutar(put(ruta), administrador, Map.of("nombreCompleto", "Ana Ficticia",
+                "especialidades", List.of("Deportiva"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.serviciosIds[0]").value(servicioControl.id()))
+                .andExpect(jsonPath("$.experiencia").value("Experiencia ficticia"));
+
+        completo.put("experiencia", "");
+        ejecutar(put(ruta), administrador, completo).andExpect(status().isOk())
+                .andExpect(jsonPath("$.experiencia").doesNotExist());
+        completo.put("fotoUrl", "javascript:alert(1)");
+        ejecutar(put(ruta), administrador, completo).andExpect(status().isBadRequest());
+        completo.put("fotoUrl", "img/ana.png");
+        ejecutar(put(ruta), pacientePedro, completo).andExpect(status().isForbidden());
+    }
+
+    @Test
     void elPacienteSoloVeYEditaSuPropioPerfil() throws Exception {
         ejecutar(get("/api/pacientes/yo"), pacientePedro, null).andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombreCompleto").value("Pedro Ficticio"));

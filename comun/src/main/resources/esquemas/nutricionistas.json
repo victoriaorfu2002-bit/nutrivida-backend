@@ -7,6 +7,7 @@
     "especialidades": { "bsonType": "array", "minItems": 1, "items": { "bsonType": "string" } },
     "serviciosIds": { "bsonType": "array", "items": { "bsonType": "objectId" } },
     "activo": { "bsonType": "bool" },
-    "creadoEn": { "bsonType": "date" }
+    "creadoEn": { "bsonType": "date" },
+    "experiencia": { "bsonType": ["string", "null"], "maxLength": 600 }
   }
 }

@@ -69,7 +69,7 @@ public class ServicioNutricionistas {
         Instant ahora = Instant.now();
         Nutricionista nuevo = new Nutricionista(null, solicitud.usuarioId(), solicitud.nombreCompleto().trim(),
                 solicitud.titulo(), solicitud.especialidades(), solicitud.biografia(), solicitud.fotoUrl(), servicios,
-                true, ahora, ahora, null);
+                true, ahora, ahora, null, ContenidoOpcional.texto(solicitud.experiencia(), null));
         Nutricionista guardado = guardar(nuevo);
         servicioAuditoria.registrar("nutricionistas", guardado.id(), "CREAR_NUTRICIONISTA", responsable, Map.of());
         return NutricionistaRespuesta.desde(guardado);
@@ -95,9 +95,11 @@ public class ServicioNutricionistas {
 
     private NutricionistaRespuesta actualizarPerfil(Nutricionista existente, SolicitudNutricionista solicitud,
                                                     UsuarioAutenticado responsable) {
-        List<String> servicios = validarServicios(solicitud.serviciosIds());
+        List<String> servicios = solicitud.serviciosIds() == null ? existente.serviciosIds()
+                : validarServicios(solicitud.serviciosIds());
         Nutricionista guardado = guardar(existente.conPerfil(solicitud.nombreCompleto().trim(), solicitud.titulo(),
-                solicitud.especialidades(), solicitud.biografia(), solicitud.fotoUrl(), servicios));
+                solicitud.especialidades(), solicitud.biografia(), solicitud.fotoUrl(), servicios,
+                ContenidoOpcional.texto(solicitud.experiencia(), existente.experiencia())));
         servicioAuditoria.registrar("nutricionistas", existente.id(), "ACTUALIZAR_NUTRICIONISTA", responsable, Map.of());
         return NutricionistaRespuesta.desde(guardado);
     }

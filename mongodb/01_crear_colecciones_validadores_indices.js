@@ -339,6 +339,13 @@ const esquemas = {
       },
       "creadoEn": {
         "bsonType": "date"
+      },
+      "experiencia": {
+        "bsonType": [
+          "string",
+          "null"
+        ],
+        "maxLength": 600
       }
     }
   },
@@ -614,6 +621,42 @@ const esquemas = {
       },
       "creadoEn": {
         "bsonType": "date"
+      },
+      "objetivos": {
+        "bsonType": [
+          "string",
+          "null"
+        ],
+        "maxLength": 500
+      },
+      "publicoObjetivo": {
+        "bsonType": [
+          "string",
+          "null"
+        ],
+        "maxLength": 300
+      },
+      "beneficios": {
+        "bsonType": [
+          "array",
+          "null"
+        ],
+        "maxItems": 6,
+        "items": {
+          "bsonType": "string",
+          "maxLength": 120
+        }
+      },
+      "incluye": {
+        "bsonType": [
+          "array",
+          "null"
+        ],
+        "maxItems": 8,
+        "items": {
+          "bsonType": "string",
+          "maxLength": 120
+        }
       }
     }
   },

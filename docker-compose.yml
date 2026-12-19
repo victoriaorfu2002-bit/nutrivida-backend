@@ -18,7 +18,7 @@ services:
     container_name: nutrivida-autenticacion
     image: ${REGISTRO_IMAGENES:-chiguin/nutrivida}:autenticacion-${ETIQUETA_AUTENTICACION:-${ETIQUETA_IMAGENES:-aws}}
     build:
-      context: ../../../backend
+      context: .
       args:
         SERVICIO: servicio-autenticacion
     restart: unless-stopped
@@ -41,7 +41,7 @@ services:
     container_name: nutrivida-clinico
     image: ${REGISTRO_IMAGENES:-chiguin/nutrivida}:clinico-${ETIQUETA_IMAGENES:-aws}
     build:
-      context: ../../../backend
+      context: .
       args:
         SERVICIO: servicio-clinico
     restart: unless-stopped
@@ -61,7 +61,7 @@ services:
     container_name: nutrivida-agenda
     image: ${REGISTRO_IMAGENES:-chiguin/nutrivida}:agenda-${ETIQUETA_IMAGENES:-aws}
     build:
-      context: ../../../backend
+      context: .
       args:
         SERVICIO: servicio-agenda
     restart: unless-stopped
